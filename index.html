@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>萌宠寻宝大冒险</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Comic+Neue:wght@700&display=swap");
+
+      :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --light: #fef2f7;
+        --dark: #4b5563;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      }
+
+      body {
+        font-family: "Nunito", sans-serif;
+        background-color: var(--light);
+        color: var(--dark);
+      }
+
+      .header-font {
+        font-family: "Comic Neue", cursive;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .treasure-card {
+        background: linear-gradient(145deg, #ffffff, #fce7f3);
+        box-shadow: 0 10px 25px rgba(236, 72, 153, 0.1);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .treasure-button {
+        background: var(--gradient);
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+      }
+
+      .treasure-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+      }
+
+      .progress-bar {
+        background: linear-gradient(to right, var(--secondary), var(--accent));
+        border-radius: 10px;
+        height: 12px;
+        transition: width 0.5s ease;
+      }
+
+      .scene-container {
+        perspective: 1000px;
+      }
+
+      .scene-card {
+        transition: transform 0.5s ease;
+        transform-style: preserve-3d;
+      }
+
+      .scene-card:hover {
+        transform: rotateY(5deg);
+      }
+
+      .log-entry {
+        animation: slideIn 0.5s ease forwards;
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      @keyframes slideIn {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .pulse-glow {
+        animation: pulseGlow 2s infinite;
+      }
+
+      @keyframes pulseGlow {
+        0% {
+          box-shadow: 0 0 5px rgba(139, 92, 246, 0.5);
+        }
+        50% {
+          box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+        }
+        100% {
+          box-shadow: 0 0 5px rgba(139, 92, 246, 0.5);
+        }
+      }
+
+      .floating {
+        animation: floating 3s ease-in-out infinite;
+      }
+
+      @keyframes floating {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+    <!-- 装饰元素 -->
+    <div
+      class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none"
+    >
+      <div
+        class="absolute top-10 left-10 text-purple-200 text-6xl opacity-20 floating"
+        style="animation-delay: 0s"
+      >
+        <i class="fa fa-star"></i>
+      </div>
+      <div
+        class="absolute top-40 right-20 text-pink-200 text-4xl opacity-30 floating"
+        style="animation-delay: 1s"
+      >
+        <i class="fa fa-heart"></i>
+      </div>
+      <div
+        class="absolute bottom-20 left-1/4 text-purple-200 text-5xl opacity-25 floating"
+        style="animation-delay: 2s"
+      >
+        <i class="fa fa-gift"></i>
+      </div>
+      <div
+        class="absolute bottom-40 right-1/3 text-pink-200 text-3xl opacity-20 floating"
+        style="animation-delay: 1.5s"
+      >
+        <i class="fa fa-paw"></i>
+      </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+      <!-- 标题区域 -->
+      <header class="text-center mb-12">
+        <h1
+          class="header-font text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-4"
+        >
+          <i class="fa fa-paw mr-3"></i>萌宠寻宝大冒险
+        </h1>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+          跟随可爱的小动物们，一起寻找隐藏的宝藏吧！每一步都充满惊喜哦！
+        </p>
+      </header>
+
+      <!-- 主要内容区域 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- 左侧面板 -->
+        <div class="lg:col-span-1 space-y-8">
+          <!-- 游戏状态卡片 -->
+          <div class="treasure-card p-6">
+            <div id="status" class="text-center">
+              <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-2">冒险状态</h2>
+                <div class="flex justify-center mb-4">
+                  <div
+                    class="w-24 h-24 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center border-4 border-white shadow-lg"
+                  >
+                    <i class="fa fa-question text-3xl text-purple-600"></i>
+                  </div>
+                </div>
+                <p class="text-gray-600">准备开始冒险啦...</p>
+              </div>
+
+              <button
+                id="startBtn"
+                class="treasure-button w-full py-3 rounded-lg font-semibold text-lg pulse-glow"
+                onclick="findTreasureWithAsyncAwait()"
+              >
+                <i class="fa fa-play mr-2"></i>开始冒险
+              </button>
+            </div>
+          </div>
+
+          <!-- 进度卡片 -->
+          <div class="treasure-card p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <i class="fa fa-flag-checkered mr-2 text-purple-600"></i>冒险进度
+            </h3>
+
+            <div class="mb-2 flex justify-between">
+              <span class="text-sm font-medium text-gray-600">完成度</span>
+              <span id="progressPercent" class="text-sm font-bold text-purple-600"
+                >0%</span
+              >
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
+              <div
+                id="progressBar"
+                class="progress-bar h-3 rounded-full w-0"
+              ></div>
+            </div>
+
+            <div
+              class="grid grid-cols-5 gap-2 text-center text-xs text-gray-500"
+            >
+              <div>起点</div>
+              <div>森林</div>
+              <div>河流</div>
+              <div>洞穴</div>
+              <div>宝藏</div>
+            </div>
+          </div>
+
+          <!-- 提示卡片 -->
+          <div class="treasure-card p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <i class="fa fa-lightbulb-o mr-2 text-yellow-500"></i>冒险提示
+            </h3>
+
+            <ul class="space-y-3">
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                <span class="text-sm text-gray-600"
+                  >留意小动物们的提示，它们知道宝藏在哪里哦</span
+                >
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                <span class="text-sm text-gray-600"
+                  >遇到小困难不要怕，勇敢尝试就能克服</span
+                >
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                <span class="text-sm text-gray-600"
+                  >仔细阅读冒险日志，里面有很多小线索</span
+                >
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                <span class="text-sm text-gray-600"
+                  >就算失败了也没关系，重新开始更有趣</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 中间面板 - 场景展示 -->
+        <div class="lg:col-span-2">
+          <div class="scene-container">
+            <div class="treasure-card p-6 scene-card">
+              <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">
+                当前场景
+              </h2>
+
+              <div
+                id="scene"
+                class="rounded-xl overflow-hidden shadow-lg mb-4 relative h-80"
+              >
+                <img
+                  src="https://img11.360buyimg.com/ddimg/jfs/t1/225409/29/27706/50806/68d675a1F8c1f7d5a/25db21442e9f1c46.jpg"
+                  alt="初始场景"
+                  class="w-full h-full object-cover"
+                />
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end"
+                >
+                  <h3
+                    id="sceneTitle"
+                    class="text-2xl font-bold p-4 text-white w-full text-center"
+                  >
+                    可爱的冒险即将开始
+                  </h3>
+                </div>
+              </div>
+
+              <div
+                id="sceneDescription"
+                class="p-4 bg-purple-50 rounded-lg text-center"
+              >
+                <p class="text-gray-700">
+                  准备好和小动物们一起寻找宝藏了吗？点击"开始冒险"按钮出发吧！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 探险日志 -->
+          <div class="treasure-card p-6 mt-8">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <i class="fa fa-book mr-2 text-purple-600"></i>冒险日志
+            </h3>
+
+            <div
+              id="adventureLog"
+              class="h-64 overflow-y-auto p-4 bg-gray-50 rounded-lg border border-gray-200"
+            >
+              <p class="text-center text-gray-400 italic">
+                冒险日志将在这里显示...
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="mt-12 py-6 text-center text-gray-600 text-sm">
+      <p>© 2025 萌宠寻宝大冒险 | 和小动物一起寻找快乐宝藏</p>
+    </footer>
+
+    <script>
+      // 萌宠宝藏地图API
+      class TreasureMap {
+        // 场景图片映射 
+        static sceneImages = {
+          initial: "https://miaobi-how2draw.bj.bcebos.com/miaobi-how2draw/5094d993b42bc920225c8db3c6828ac7ad97360c40e6e79171a24ec45938d88f.png", // 可爱的森林小路
+          forest: "http://gg.africanchief.cn/2025/09/26/19-20-41-ebe2b6aa-7e77-4da5-80a4-352018234929.jpg", // 阳光森林
+          river: "http://gg.africanchief.cn/2025/09/26/19-22-12-436999d3-c9a2-4d64-a861-fdb9c96189fa.jpg", // 清澈小河
+          cave: "http://gg.africanchief.cn/2025/09/26/19-23-31-d59857da-bf10-4779-806f-69ff505c21d3.jpg", // 神秘洞穴入口
+          puzzle: "http://gg.africanchief.cn/2025/09/26/19-25-58-b04dee18-24f5-4ebd-9218-474d6c44a7e0.jpg", // 有趣的谜题
+          chamber: "http://gg.africanchief.cn/2025/09/26/19-24-34-e423425b-b5e4-4da4-9ee4-a27754ddc234.jpg", // 洞穴内部
+          box: "https://pics0.baidu.com/feed/9825bc315c6034a870f652e907fb8a5b082376be.jpeg?token=7e50cd87a16782575b7ca0d517005939", // 漂亮的宝箱
+          treasure: "https://jianbihua.puchedu.cn/uploads/0/253/3193293532/749588536.jpg", // 发现宝藏
+          failure: "https://img2.baidu.com/it/u=2797913225,1750524426&fm=253&fmt=auto&app=138&f=JPEG?w=475&h=262", // 小挫折
+        };
+
+        // 场景描述映射
+        static sceneDescriptions = {
+          initial: "准备好和小动物们一起寻找宝藏了吗？点击开始冒险按钮出发吧！",
+          forest: "你来到了一片美丽的森林，小兔子正在向你招手呢！",
+          river: "一条清澈的小河挡住了去路，小鱼们在水里欢快地游着。",
+          cave: "你发现了一个神秘的洞穴，门口有一些奇怪的爪印...",
+          puzzle: "洞穴门口有一个可爱的谜题，需要你帮助小动物们解开。",
+          chamber: "你进入了洞穴深处，里面闪闪发光，好像有什么东西在等着。",
+          box: "在洞穴的中央，你找到了一个华丽的宝箱，上面有小动物的图案...",
+          treasure: "宝箱打开了！里面装满了彩色的宝石和可爱的小礼物！",
+          failure: "遇到了一点小麻烦，不过没关系，我们可以重新开始！",
+        };
+
+        // 获取初始线索
+        static getInitialClue() {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              TreasureMap.updateScene("forest", "阳光森林");
+              resolve(
+                "小兔子给了你一张地图，说宝藏就藏在森林的另一边..."
+              );
+            }, 1500);
+          });
+        }
+
+        // 过河
+        static crossRiver() {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+
+              if (random < 0.3) {
+                TreasureMap.updateScene("failure", "过河失败");
+                reject("哎呀，水流太急了，你被冲回了岸边！");
+              }
+
+              TreasureMap.updateScene("river", "清澈小河");
+              resolve(
+                "小鱼们帮你找到了一块可以过河的石头，成功到达了对岸！"
+              );
+            }, 2000);
+          });
+        }
+
+        // 穿越森林
+        static goThroughForest() {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+
+              if (random < 0.3) {
+                TreasureMap.updateScene("failure", "森林迷路");
+                reject("你在森林里迷路了，找不到方向了！");
+              }
+
+              TreasureMap.updateScene("cave", "神秘洞穴");
+              resolve(
+                "在小鸟的指引下，你找到了一个神秘的洞穴，看起来这里藏着什么秘密..."
+              );
+            }, 2500);
+          });
+        }
+
+        // 解开洞穴谜题
+        static solveCavePuzzle() {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+
+              if (random < 0.4) {
+                TreasureMap.updateScene("failure", "谜题挑战");
+                reject("这个谜题有点难，你暂时还解不开呢！");
+              }
+
+              TreasureMap.updateScene("puzzle", "解开谜题");
+              resolve(
+                "你成功解开了谜题，洞穴的大门缓缓打开了，好神奇呀！"
+              );
+            }, 3000);
+          });
+        }
+
+        // 探索洞穴内部
+        static exploreCave() {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+
+              if (random < 0.35) {
+                TreasureMap.updateScene("failure", "洞穴探险");
+                reject("洞穴里有点黑，你有点害怕，暂时退了出来...");
+              }
+
+              TreasureMap.updateScene("chamber", "洞穴深处");
+              resolve(
+                "你鼓起勇气往洞穴深处走，发现里面比想象中更明亮、更漂亮..."
+              );
+            }, 2500);
+          });
+        }
+
+        // 寻找宝箱
+        static findTreasureBox() {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+
+              if (random < 0.25) {
+                TreasureMap.updateScene("failure", "寻找宝箱");
+                reject("宝箱藏得太隐蔽了，你暂时没找到...");
+              }
+
+              TreasureMap.updateScene("box", "可爱宝箱");
+              resolve(
+                "在小松鼠的帮助下，你找到了一个闪闪发光的宝箱！"
+              );
+            }, 2000);
+          });
+        }
+
+        // 打开宝箱
+        static openTreasureBox() {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              TreasureMap.updateScene("treasure", "发现宝藏");
+              resolve(
+                "宝箱打开啦！里面有好多彩色的宝石和可爱的小礼物，你成功了！"
+              );
+            }, 2000);
+          });
+        }
+
+        // 更新场景显示
+        static updateScene(sceneKey, title) {
+          const sceneImg = document.querySelector("#scene img");
+          const sceneTitle = document.getElementById("sceneTitle");
+          const sceneDescription = document.getElementById("sceneDescription");
+          const statusIcon = document.querySelector("#status .fa");
+
+          // 淡出效果
+          sceneImg.style.opacity = "0";
+          sceneTitle.style.opacity = "0";
+
+          setTimeout(() => {
+            sceneImg.src =
+              TreasureMap.sceneImages[sceneKey] ||
+              TreasureMap.sceneImages.initial;
+            sceneTitle.textContent = title;
+
+            // 更新场景描述
+            sceneDescription.innerHTML = `<p class="text-gray-700">${
+              TreasureMap.sceneDescriptions[sceneKey] ||
+              TreasureMap.sceneDescriptions.initial
+            }</p>`;
+
+            // 更新状态图标
+            if (sceneKey === "treasure") {
+              statusIcon.className = "fa fa-gift text-3xl text-pink-500";
+            } else if (sceneKey === "failure") {
+              statusIcon.className =
+                "fa fa-meh-o text-3xl text-orange-500";
+            } else {
+              statusIcon.className = "fa fa-paw text-3xl text-purple-600";
+            }
+
+            // 淡入效果
+            sceneImg.style.transition = "opacity 0.8s ease-in-out";
+            sceneTitle.style.transition = "opacity 0.8s ease-in-out";
+            sceneImg.style.opacity = "1";
+            sceneTitle.style.opacity = "1";
+          }, 400);
+        }
+
+        // 更新日志
+        static addToLog(message) {
+          const logElement = document.getElementById("adventureLog");
+          const logEntry = document.createElement("div");
+          logEntry.className =
+            "log-entry mb-3 p-3 bg-white rounded-lg shadow-sm";
+          logEntry.innerHTML = `
+                    <div class="flex items-start">
+                        <i class="fa fa-paw text-purple-500 text-xs mt-1 mr-2"></i>
+                        <span class="text-gray-700">${message}</span>
+                    </div>
+                `;
+
+          // 清除初始提示文本
+          if (logElement.querySelector("p.italic")) {
+            logElement.innerHTML = "";
+          }
+
+          logElement.appendChild(logEntry);
+          logElement.scrollTop = logElement.scrollHeight;
+
+          // 添加动画延迟，使条目依次出现
+          setTimeout(() => {
+            logEntry.style.opacity = "1";
+            logEntry.style.transform = "translateX(0)";
+          }, 100);
+        }
+
+        // 更新进度
+        static updateProgress(percentage) {
+          const progressBar = document.getElementById("progressBar");
+          const progressPercent = document.getElementById("progressPercent");
+          progressBar.style.width = `${percentage}%`;
+          progressPercent.textContent = `${percentage}%`;
+        }
+      }
+
+      // 使用async/await实现寻宝过程
+      async function findTreasureWithAsyncAwait() {
+        const startBtn = document.getElementById("startBtn");
+        startBtn.disabled = true;
+        startBtn.innerHTML =
+          '<i class="fa fa-spinner fa-spin mr-2"></i>冒险进行中...';
+        startBtn.classList.remove("pulse-glow");
+        startBtn.style.opacity = "0.7";
+
+        try {
+          // 初始状态
+          TreasureMap.updateProgress(0);
+          TreasureMap.addToLog("开始了寻宝大冒险，小动物们都在为你加油！");
+
+          // 步骤1: 获取初始线索 (15%)
+          const initialClue = await TreasureMap.getInitialClue();
+          TreasureMap.addToLog(initialClue);
+          TreasureMap.updateProgress(15);
+
+          // 步骤2: 过河 (30%)
+          const crossSuccess = await TreasureMap.crossRiver();
+          TreasureMap.addToLog(crossSuccess);
+          TreasureMap.updateProgress(30);
+
+          // 步骤3: 穿越森林 (45%)
+          const forestSuccess = await TreasureMap.goThroughForest();
+          TreasureMap.addToLog(forestSuccess);
+          TreasureMap.updateProgress(45);
+
+          // 步骤4: 解开洞穴谜题 (65%)
+          const puzzleSolved = await TreasureMap.solveCavePuzzle();
+          TreasureMap.addToLog(puzzleSolved);
+          TreasureMap.updateProgress(65);
+
+          // 步骤5: 探索洞穴内部 (80%)
+          const caveExplored = await TreasureMap.exploreCave();
+          TreasureMap.addToLog(caveExplored);
+          TreasureMap.updateProgress(80);
+
+          // 步骤6: 寻找宝箱 (90%)
+          const foundBox = await TreasureMap.findTreasureBox();
+          TreasureMap.addToLog(foundBox);
+          TreasureMap.updateProgress(90);
+
+          // 步骤7: 打开宝箱 (100%)
+          const treasureFound = await TreasureMap.openTreasureBox();
+          TreasureMap.addToLog(treasureFound);
+          TreasureMap.updateProgress(100);
+
+          // 完成寻宝
+          document.getElementById("status").innerHTML = `
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">冒险状态</h2>
+                        <div class="flex justify-center mb-4">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center border-4 border-white shadow-lg">
+                                <i class="fa fa-trophy text-3xl text-yellow-500"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-600 font-semibold text-lg">太棒了！你找到宝藏啦！</p>
+                    </div>
+                    <button id="restartBtn" class="treasure-button w-full py-3 rounded-lg font-semibold text-lg" onclick="location.reload()">
+                        <i class="fa fa-refresh mr-2"></i>再来一次
+                    </button>
+                `;
+        } catch (error) {
+          TreasureMap.addToLog(
+            `<span class="text-orange-500 font-semibold">${error}</span>`
+          );
+          document.getElementById("status").innerHTML = `
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">冒险状态</h2>
+                        <div class="flex justify-center mb-4">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-orange-100 to-pink-100 flex items-center justify-center border-4 border-white shadow-lg">
+                                <i class="fa fa-meh-o text-3xl text-orange-500"></i>
+                            </div>
+                        </div>
+                        <p class="text-orange-600 font-semibold text-lg">别灰心，再试一次吧！</p>
+                    </div>
+                    <button id="tryAgainBtn" class="treasure-button w-full py-3 rounded-lg font-semibold text-lg" onclick="location.reload()">
+                        <i class="fa fa-undo mr-2"></i>再试一次
+                    </button>
+                `;
+        }
+      }
+
+      // 初始化游戏 - 确保按钮点击事件正确绑定
+      document.addEventListener("DOMContentLoaded", () => {
+        // 双重保障：既在HTML中添加onclick，又在这里绑定事件
+        const startBtn = document.getElementById("startBtn");
+        if (startBtn) {
+          startBtn.addEventListener("click", findTreasureWithAsyncAwait);
+        }
+      });
+    </script>
+  </body>
+</html>
+    
